@@ -76,6 +76,7 @@ public class LoginTecLabService {
                 login.getEmail(),
                 login.getCpf(),
                 login.getId(),
+                login.getCpf(),
                 role.name());
 
 

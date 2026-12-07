@@ -31,7 +31,11 @@ public class SecurityConfig {
         private static final String HEALTYSERVICEPATCHBIO = "/bioimpedance/**";
         private static final String HSANALYSISCLINALPOST = "/clinicalAnalysis";
         private static final String HSANALYSISCLINICALGET = "/clinicalAnalysis/**";
-        private static final String TECLAB = "/TecLabs";
+        private static final String TECLABPOST = "/TecLabs/**";
+        private static final String TECLABGET = "/TecLabs/**";
+        private static final String TECLABPATCH = "/TecLabs/**";
+        private static final String TECLABPUT = "/TecLabs/**";
+        private static final String TECLABDELETE = "/TecLabs/**";
             private static final String LAB_TECHNIC = "LAB_TECHNIC";
    private final JwtAuthFilter jwtAuthFilter;
 
@@ -71,7 +75,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, HSANALYSISCLINALPOST).authenticated()
                 .requestMatchers(HttpMethod.GET, HSANALYSISCLINICALGET).permitAll()
                 .requestMatchers(HttpMethod.POST, AUTH).permitAll()
-                .requestMatchers(HttpMethod.POST, TECLAB).hasRole(LAB_TECHNIC)
+                .requestMatchers(HttpMethod.POST, TECLABPOST).hasRole(LAB_TECHNIC)
+                .requestMatchers(HttpMethod.GET, TECLABGET).hasRole(LAB_TECHNIC)
+                .requestMatchers(HttpMethod.PATCH, TECLABPATCH).hasRole(LAB_TECHNIC)
+                .requestMatchers(HttpMethod.PUT, TECLABPUT).hasRole(LAB_TECHNIC)
+                .requestMatchers(HttpMethod.DELETE, TECLABDELETE).hasRole(LAB_TECHNIC)
 
 
                 .anyRequest().authenticated()

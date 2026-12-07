@@ -5,6 +5,7 @@ import com.trainday.health_service.api.DTO.Request.TecLabRequest;
 import com.trainday.health_service.api.DTO.Response.TecLabResponse;
 import com.trainday.health_service.domain.models.LoginTecLab;
 import com.trainday.health_service.domain.models.TecLab;
+import com.trainday.health_service.domain.models.enums.Role;
 import com.trainday.health_service.domain.repository.LoginTecLabRepository;
 import com.trainday.health_service.domain.repository.TecLabRepository;
 
@@ -44,11 +45,13 @@ public class TecLabService {
         tecLab.setEmail(user.getEmail());
         tecLab.setEmail(user.getEmail());
         tecLab.setCpf(user.getCpf());
+        tecLab.setUserId(user.getId());
         tecLab.setBornDate(LocalDate.parse(request.bornDate()).atStartOfDay());
         tecLab.setAddress(request.address());
         tecLab.setPhone(request.phone());
         tecLab.setActive(request.active());
         tecLab.setActive(request.active());
+        tecLab.setRole(Optional.ofNullable(user.getRole()).orElse(Role.LAB_TECHNIC));
 
 
         try{
@@ -62,9 +65,11 @@ public class TecLabService {
     public TecLabResponse getTecByCpf(String cpf) {
         TecLab tecLab = tecLabRepository.findByCpf(cpf)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Médico não encontrado"));
+        String userId = resolveUserId(tecLab);
+        Role role = resolveRole(tecLab);
 
         return new TecLabResponse(
-                tecLab.getUserId(),
+                userId,
                 tecLab.getName(),
                 tecLab.getEmail(),
                 tecLab.getCpf(),
@@ -72,13 +77,46 @@ public class TecLabService {
                 tecLab.getAddress(),
                 tecLab.getPhone(),
                 tecLab.getActive(),
-                tecLab.getRole().name()
+                role.name()
         );
+    }
+
+    private String resolveUserId(TecLab tecLab) {
+        if (tecLab.getUserId() != null && !tecLab.getUserId().isBlank()) {
+            return tecLab.getUserId();
+        }
+
+        String userId = loginTecLabRepository.findByCpf(tecLab.getCpf())
+                .map(LoginTecLab::getId)
+                .orElse(null);
+
+        if (userId != null && !userId.isBlank()) {
+            tecLab.setUserId(userId);
+            tecLabRepository.save(tecLab);
+        }
+
+        return userId;
+    }
+
+    private Role resolveRole(TecLab tecLab) {
+        if (tecLab.getRole() != null) {
+            return tecLab.getRole();
+        }
+
+        Role role = loginTecLabRepository.findByCpf(tecLab.getCpf())
+                .map(LoginTecLab::getRole)
+                .orElse(Role.LAB_TECHNIC);
+
+        tecLab.setRole(role);
+        tecLabRepository.save(tecLab);
+        return role;
     }
 
     public TecLab updateTec(String cpf, TecLabRequest request) {
         TecLab existtecLab = tecLabRepository.findByCpf(cpf)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Médico não encontrado"));
+        resolveUserId(existtecLab);
+        resolveRole(existtecLab);
 
         Optional.ofNullable(request.name())
                 .ifPresent(existtecLab::setName);
@@ -104,10 +142,9 @@ public class TecLabService {
 
    public TecLab patchTec(String cpf, TecLabRequest request) {
         TecLab tecLab = tecLabRepository.findByCpf(cpf)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Médico não encontrado"));if(request.name() != null) {
-            tecLab.setName(request.name());
-        }
-
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Médico não encontrado"));
+       resolveUserId(tecLab);
+       resolveRole(tecLab);
 
         if(request.name() != null) {
             tecLab.setName(request.name());

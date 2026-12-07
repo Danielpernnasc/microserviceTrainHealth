@@ -3,13 +3,16 @@ package com.trainday.health_service.infra.security;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import com.trainday.health_service.domain.models.enums.Role;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -45,9 +48,24 @@ public class JwtAuthFilter extends OncePerRequestFilter {
          try{
 
                 if(jwtService.isTokenValid(token)){
-                    String email = jwtService.extractEmail(token);
+                    String cpf = jwtService.extractCpf(token);
+                    String role = jwtService.extractRole(token);
 
-                    UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(email, null, List.of());
+                    if (role == null && cpf != null) {
+                        try {
+                            Role.fromValue(cpf);
+                            role = cpf;
+                            cpf = jwtService.extractUserId(token);
+                        } catch (IllegalArgumentException ignored) {
+                            // token is in the new format and cpf is really a cpf
+                        }
+                    }
+
+                    List<SimpleGrantedAuthority> authorities = role == null
+                            ? Collections.emptyList()
+                            : List.of(new SimpleGrantedAuthority("ROLE_" + role));
+
+                    UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(cpf, null, authorities);
 
                     SecurityContextHolder.getContext().setAuthentication(auth);
                 }
@@ -61,4 +79,3 @@ public class JwtAuthFilter extends OncePerRequestFilter {
       }
 
 }
-

@@ -32,6 +32,7 @@ public class TecLabController {
 
     @GetMapping("/{cpf}")
     public ResponseEntity<TecLabResponse> getTecByCpf(Authentication authentication) {
+        System.out.println("Authenticated user: " + authentication.getName());
         String authenticatedCpf = authentication.getName();
         TecLabResponse tecLab = tecLabService.getTecByCpf(authenticatedCpf);
         TecLabResponse response = new TecLabResponse(

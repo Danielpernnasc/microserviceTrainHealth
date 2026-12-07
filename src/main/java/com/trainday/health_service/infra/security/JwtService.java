@@ -35,12 +35,14 @@ public class JwtService {
         String id,
         String userId,
         String athleteId,
-        String cpf){
+        String cpf,
+        String role){
 
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", userId);
         claims.put("athleteId", athleteId);
         claims.put("cpf", cpf);
+        claims.put("role", role);
 
         return Jwts.builder()
                 .setClaims(claims)
@@ -70,6 +72,14 @@ public class JwtService {
 
 public String extractCpf(String token) {
     return extractAllClaims(token).get("cpf", String.class);
+}
+
+public String extractRole(String token) {
+    return extractAllClaims(token).get("role", String.class);
+}
+
+public String extractUserId(String token) {
+    return extractAllClaims(token).get("userId", String.class);
 }
 
     public boolean isTokenValid(String token){
