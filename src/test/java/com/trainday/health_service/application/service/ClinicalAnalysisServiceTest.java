@@ -110,7 +110,7 @@ public class ClinicalAnalysisServiceTest {
             when(
                     athleteClient.findByCpf(
                             request.athleteCpf(),
-                            "token"
+                            "Bearer token"
                     )
 
             ).thenReturn(response);
@@ -119,7 +119,7 @@ public class ClinicalAnalysisServiceTest {
         when(repository.save(any(ClinicalAnalysis.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        ClinicalAnalysis result = service.createAnalysisClinical(request, "token");
+        ClinicalAnalysis result = service.createAnalysisClinical(request, "Bearer token");
 
         assertNotNull(result);
         //CPFAthleta

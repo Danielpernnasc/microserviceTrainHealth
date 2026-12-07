@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.mongodb.core.mapping.Document;
-
+import com.trainday.health_service.domain.models.enums.Role;
 import java.time.LocalDateTime;
 
 @Data
@@ -21,4 +21,6 @@ public class TecLab {
     private String email;
     private String phone;
     private Boolean active;
+    private String userId;
+    private Role role;
 }

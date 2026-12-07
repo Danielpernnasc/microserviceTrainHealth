@@ -8,7 +8,6 @@ import com.trainday.health_service.api.DTO.Request.ClinicalAnalysisRequest;
 import com.trainday.health_service.aplication.service.BioimpendanceService;
 import com.trainday.health_service.aplication.service.ClinicalAnalysisService;
 import com.trainday.health_service.domain.models.ClinicalAnalysis;
-import com.trainday.health_service.infra.security.JwtService;
 
 import java.util.List;
 
@@ -30,15 +29,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class ClinicalAnalysisController {
 
     private final ClinicalAnalysisService service;
-    private final JwtService jwtService;
     private static final Logger log = LoggerFactory.getLogger(BioimpendanceService.class);
     
     public ClinicalAnalysisController(
-        ClinicalAnalysisService service,
-        JwtService jwtService
+        ClinicalAnalysisService service
     ){
         this.service = service;
-        this.jwtService = jwtService;
     }
 
 
@@ -48,9 +44,7 @@ public class ClinicalAnalysisController {
         @RequestHeader("Authorization") String authHeader
     ){
         log.info("Receive request to create analysis clinical: {}", req);
-        String token = authHeader.substring(7);
-        String athleteId = jwtService.extractEmail(token);
-        ClinicalAnalysis createClinicalAnalysis = service.createAnalysisClinical(req, athleteId);
+        ClinicalAnalysis createClinicalAnalysis = service.createAnalysisClinical(req, authHeader);
         return ResponseEntity.status(HttpStatus.CREATED).body(createClinicalAnalysis);
 
     }

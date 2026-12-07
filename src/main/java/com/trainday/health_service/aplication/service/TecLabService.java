@@ -1,12 +1,16 @@
 package com.trainday.health_service.aplication.service;
 
+import com.mongodb.DuplicateKeyException;
 import com.trainday.health_service.api.DTO.Request.TecLabRequest;
+import com.trainday.health_service.api.DTO.Response.TecLabResponse;
 import com.trainday.health_service.domain.models.LoginTecLab;
 import com.trainday.health_service.domain.models.TecLab;
 import com.trainday.health_service.domain.repository.LoginTecLabRepository;
 import com.trainday.health_service.domain.repository.TecLabRepository;
 
 import java.time.LocalDate;
+import java.util.Optional;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -53,5 +57,91 @@ public class TecLabService {
         }catch (Exception e){
             throw new RuntimeException("Error creating Doctor " + e.getMessage());
         }
+    }
+
+    public TecLabResponse getTecByCpf(String cpf) {
+        TecLab tecLab = tecLabRepository.findByCpf(cpf)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Médico não encontrado"));
+
+        return new TecLabResponse(
+                tecLab.getUserId(),
+                tecLab.getName(),
+                tecLab.getEmail(),
+                tecLab.getCpf(),
+                tecLab.getBornDate().toString(),
+                tecLab.getAddress(),
+                tecLab.getPhone(),
+                tecLab.getActive(),
+                tecLab.getRole().name()
+        );
+    }
+
+    public TecLab updateTec(String cpf, TecLabRequest request) {
+        TecLab existtecLab = tecLabRepository.findByCpf(cpf)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Médico não encontrado"));
+
+        Optional.ofNullable(request.name())
+                .ifPresent(existtecLab::setName);
+        Optional.ofNullable(request.email())
+                .ifPresent(existtecLab::setEmail);
+        Optional.ofNullable(request.cpf())
+                .ifPresent(existtecLab::setCpf);
+        Optional.ofNullable(request.bornDate())
+                .ifPresent(bornDate -> existtecLab.setBornDate(LocalDate.parse(bornDate).atStartOfDay()));
+        Optional.ofNullable(request.address())
+                .ifPresent(existtecLab::setAddress);
+        Optional.ofNullable(request.phone())
+                .ifPresent(existtecLab::setPhone);
+        Optional.ofNullable(request.active())
+                .ifPresent(existtecLab::setActive);
+
+        try {
+            return tecLabRepository.save(existtecLab);
+        } catch (DuplicateKeyException e) {
+            throw new TechLabCpfAlreadyExistsException(existtecLab.getCpf());
+        }
+    }
+
+   public TecLab patchTec(String cpf, TecLabRequest request) {
+        TecLab tecLab = tecLabRepository.findByCpf(cpf)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Médico não encontrado"));if(request.name() != null) {
+            tecLab.setName(request.name());
+        }
+
+
+        if(request.name() != null) {
+            tecLab.setName(request.name());
+        }
+
+        if(request.email() != null) {
+            tecLab.setEmail(request.email());
+        }
+        if(request.cpf() != null) {
+            tecLab.setCpf(request.cpf());
+        }
+        if(request.bornDate() != null) {
+            tecLab.setBornDate(LocalDate.parse(request.bornDate()).atStartOfDay());
+        }
+        if(request.address() != null) {
+            tecLab.setAddress(request.address());
+        }
+        if(request.phone() != null) {
+            tecLab.setPhone(request.phone());
+        }
+        if(request.active() != null) {
+            tecLab.setActive(request.active());
+        }
+
+        return tecLabRepository.save(tecLab);
+
+    }
+
+   public void deleteTec(String id) {
+        TecLab tecLab = tecLabRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Médico não encontrado"));
+       String userId = tecLab.getUserId();
+
+      tecLabRepository.deleteById(id);   // 👈 primeiro
+       loginTecLabRepository.deleteById(userId); // 👈 depois
     }
 }
