@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/TecLabs")
+@SecurityRequirement(name = "bearerAuth")
 public class TecLabController {
     private final TecLabService tecLabService;
 
@@ -22,12 +23,16 @@ public class TecLabController {
 
 
     @PostMapping("/{cpf}")
-    @ResponseStatus(HttpStatus.CREATED)
-    @SecurityRequirement(name = "bearerAuth")
-    public TecLab createTL(
-            @PathVariable("cpf") String cpf,
-            @RequestBody TecLabRequest request) {
-        return tecLabService.createTec(cpf, request);
+    public ResponseEntity<TecLab> createTL(
+
+            @RequestBody TecLabRequest request, Authentication authentication) {
+        String tecLabId = authentication.getName();
+        System.out.println("Authenticated user: " + authentication.getName());
+
+       TecLab createdTecLab = tecLabService.createTec(tecLabId, request);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(createdTecLab);
     }
 
     @GetMapping("/{cpf}")

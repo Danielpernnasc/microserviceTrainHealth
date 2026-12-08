@@ -37,11 +37,7 @@ public class TecLabService {
         }
 
         TecLab tecLab = new TecLab();
-        String name = user.getName();
-        if (name == null || name.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nome do médico é obrigatório");
-        }
-        tecLab.setName(name);
+        tecLab.setName(user.getName());
         tecLab.setEmail(user.getEmail());
         tecLab.setEmail(user.getEmail());
         tecLab.setCpf(user.getCpf());
